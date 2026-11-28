@@ -1,7 +1,7 @@
 # U18 Scrim Center — Interactive Discord launch guide
 
 ## What is implemented in v0.3
-- **/scrimcenter** (server manager): posts a persistent control center in the current text channel; invoking it again in the same channel refreshes the existing panel.
+- **/scrimcenter** (all members): opens a private interactive control center for regular members. A server manager can also use the same command to post or refresh the persistent shared panel in the current text channel. Only server managers can publish shared panels.
 - **Challenge Team** button: opens a Discord modal with captain's registered team, opponent, match format (BO3/BO5), requested Pacific date/time, and notes.
 - **Challenge announcement**: posts in `CHALLENGES_CHANNEL_ID` (if configured), or the invoking channel. Mentions the opposing captain.
 - **Accept / Decline**: the opposing captain (or server manager) can respond. Acceptance creates a normal active scrim in the existing match database.
@@ -20,7 +20,7 @@ Channels must be in the same guild as the bot's `DISCORD_GUILD_ID`. The bot need
 
 ## How to test
 1. Register two teams with separate Discord accounts (or use existing test teams).
-2. As server manager, run `/scrimcenter` in `#scrim-center` and `/leaderboardpanel` in `#leaderboard`.
+2. As server manager, run `/scrimcenter` in `#scrim-center` and `/leaderboardpanel` in `#leaderboard`. Then use a non-manager account to run `/scrimcenter` and verify the private panel and buttons work without posting a new public message.
 3. As Team Alpha captain, click **Challenge Team**. Enter exact registered team names, format `BO5`, and future `YYYY-MM-DD HH:MM` (Pacific).
 4. As Team Beta captain, click **Accept**; the challenge card becomes accepted and a scrim ID is issued.
 5. Report winner and screenshot via `/scrim report`. Have the other captain confirm.

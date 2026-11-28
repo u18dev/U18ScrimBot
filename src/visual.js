@@ -160,7 +160,16 @@ export function setupVisualExperience(client,store,leaderboardRows) {
     if(await rosterHandle(i))return true;
     if(await guided.handle(i))return true;
     if(i.isChatInputCommand() && i.commandName==='scrimcenter') {
-      if(!isAdmin(i))throw new Error('Only server managers may publish the control center.');
+      // All members may open a personal control center. Only managers publish
+      // or refresh the shared channel message; no channel-wide writes for members.
+      if(!isAdmin(i)) {
+        await i.reply({
+          embeds:[panelEmbed(visual.activeCount(i.guildId))],
+          components:[startButton],
+          ...ephemeral
+        });
+        return true;
+      }
       await i.deferReply(ephemeral);
       const channel=await resolveWritableChannel(client,i);
       const old=visual.getMessage(i.guildId,'control');
