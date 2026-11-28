@@ -173,5 +173,9 @@ export function setupEights(client,db) {
     }).catch(async e=>{console.error('8s:',e);await i.editReply({content:'⚠️ '+String(e.message).slice(0,1500)});});
     return true;
   }
-  // Release disconnected waiting players; active matches remain recoverable by staff.\n  client.on('voiceStateUpdate',(before,after)=>{\n    if(before.channelId&&!after.channelId)db.prepare('DELETE FROM eights_queue WHERE guild=? AND user=?').run(after.guild.id,after.id);\n  });\n  return {handle};
+  // Release disconnected waiting players; active matches remain recoverable by staff.
+  client.on('voiceStateUpdate',(before,after)=>{
+    if(before.channelId&&!after.channelId)db.prepare('DELETE FROM eights_queue WHERE guild=? AND user=?').run(after.guild.id,after.id);
+  });
+  return {handle};
 }
