@@ -3,6 +3,7 @@ import { Client, GatewayIntentBits, REST, Routes, SlashCommandBuilder, Permissio
 import { openDatabase } from './database.js';
 import { createScrimCenterClient, startOutbox } from './integration.js';
 import { setupVisualExperience } from './visual.js';
+import { setupEights } from './eights.js';
 
 const {DISCORD_TOKEN,DISCORD_CLIENT_ID,DISCORD_GUILD_ID} = process.env;
 if(!DISCORD_TOKEN || !DISCORD_CLIENT_ID || !DISCORD_GUILD_ID) {
@@ -19,9 +20,10 @@ async function leaderboardRows(guildId) {
   return {source:'local',rows:store.standings(guildId)};
 }
 process.on('unhandledRejection',err=>console.error('Unhandled rejection:',err));
-const client=new Client({intents:[GatewayIntentBits.Guilds]});
+const client=new Client({intents:[GatewayIntentBits.Guilds,GatewayIntentBits.GuildVoiceStates]});
 client.on('error',err=>console.error('Discord client error:',err));
 const visual=setupVisualExperience(client,store,leaderboardRows);
+const eights=setupEights(client,store.db);
 const teamOption = (name,description) => o=>o.setName(name).setDescription(description).setRequired(true).setMaxLength(60);
 const scrimId=o=>o.setName('id').setDescription('Scrim ID').setRequired(true).setMinValue(1);
 const commands=[
@@ -58,7 +60,7 @@ function overview(m) {return new EmbedBuilder().setTitle(`U18 Scrim #${m.id} —
 }
 client.on('interactionCreate',async interaction=>{
   if(!interaction.inGuild()) return;
-  try {if(await visual.handle(interaction))return;} catch(error) {
+  try {if(await eights.handle(interaction))return; if(await visual.handle(interaction))return;} catch(error) {
     console.error('Visual interaction failed:',error);
     const message=`⚠️ ${String(error.message).slice(0,1700)}`;
     if(interaction.replied||interaction.deferred)await interaction.followUp({content:message,ephemeral:true}).catch(console.error);
