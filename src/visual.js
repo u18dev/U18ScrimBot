@@ -20,6 +20,11 @@ const startButton=new ActionRowBuilder().addComponents(
   button('u18:board','Standings',ButtonStyle.Secondary,'🏆'),
   button('u18:team','My Team',ButtonStyle.Secondary,'👥')
 );
+const eightsRow=new ActionRowBuilder().addComponents(
+  button('eights:hub','Play 8s',ButtonStyle.Success,'🎮'),
+  button('eights:rank','8s Rankings',ButtonStyle.Secondary,'🏆'),
+  button('eights:stats','My 8s Stats',ButtonStyle.Secondary,'📊')
+);
 const challengeRows=id=>[new ActionRowBuilder().addComponents(
   button(`u18:challenge:accept:${id}`,'Accept',ButtonStyle.Success,'✅'),
   button(`u18:challenge:decline:${id}`,'Decline',ButtonStyle.Danger,'❌')
@@ -68,7 +73,7 @@ export function setupVisualExperience(client,store,leaderboardRows) {
     if(!saved)return;
     const channel=await client.channels.fetch(saved.channel_id).catch(()=>null);
     const message=await channel?.messages?.fetch(saved.message_id).catch(()=>null);
-    if(message)await message.edit({embeds:[panelEmbed(visual.activeCount(guildId))],components:[startButton]}).catch(console.error);
+    if(message)await message.edit({embeds:[panelEmbed(visual.activeCount(guildId))],components:[startButton,eightsRow]}).catch(console.error);
   }
   async function afterMatch(guildId) {
     await refreshLeaderboard(guildId);
@@ -165,7 +170,7 @@ export function setupVisualExperience(client,store,leaderboardRows) {
       if(!isAdmin(i)) {
         await i.reply({
           embeds:[panelEmbed(visual.activeCount(i.guildId))],
-          components:[startButton],
+          components:[startButton,eightsRow],
           ...ephemeral
         });
         return true;
@@ -176,12 +181,12 @@ export function setupVisualExperience(client,store,leaderboardRows) {
       if(old?.channel_id===channel.id) {
         const oldMessage=await channel.messages.fetch(old.message_id).catch(()=>null);
         if(oldMessage) {
-          await oldMessage.edit({embeds:[panelEmbed(visual.activeCount(i.guildId))],components:[startButton]});
+          await oldMessage.edit({embeds:[panelEmbed(visual.activeCount(i.guildId))],components:[startButton,eightsRow]});
           await i.editReply('✅ Scrim Center control panel refreshed.');
           return true;
         }
       }
-      const posted=await channel.send({embeds:[panelEmbed(visual.activeCount(i.guildId))],components:[startButton]});
+      const posted=await channel.send({embeds:[panelEmbed(visual.activeCount(i.guildId))],components:[startButton,eightsRow]});
       visual.putMessage(i.guildId,'control',channel.id,posted.id);
       await i.editReply('✅ Scrim Center control panel published. Pin the bot message.');
       return true;
