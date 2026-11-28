@@ -25,7 +25,7 @@ export function setupEights(client,db) {
   const controls=()=>[row(btn('join','Join Queue',ButtonStyle.Success),btn('leave','Leave Queue',ButtonStyle.Danger),btn('hub','Refresh'),btn('rank','8s Rankings'),btn('stats','My 8s Stats'))];
   function hub(guild) {
     const q=queue(guild);
-    return {embeds:[new EmbedBuilder().setColor(0x2752ae).setTitle('U18 RANKED 8s').setDescription('4v4 • Individual rankings • Join a voice channel before queuing.').addFields({name:'Queue',value:q.length+'/8'},{name:'Players',value:q.map(mention).join(' ')||'Waiting for players'})],components:controls(),allowedMentions:{parse:[]}};
+    return {embeds:[new EmbedBuilder().setColor(0x2752ae).setTitle('U18 RANKED 8s').setDescription('4v4 • Individual rankings • Join a voice channel before queuing.').addFields({name:'Queue',value:Math.min(q.length,8)+'/8'},{name:'Players',value:q.slice(0,8).map(mention).join(' ')||'Waiting for players'})],components:controls(),allowedMentions:{parse:[]}};
   }
   function rankings(guild) {
     const stats=new Map();
@@ -173,5 +173,5 @@ export function setupEights(client,db) {
     }).catch(async e=>{console.error('8s:',e);await i.editReply({content:'⚠️ '+String(e.message).slice(0,1500)});});
     return true;
   }
-  return {handle};
+  // Release disconnected waiting players; active matches remain recoverable by staff.\n  client.on('voiceStateUpdate',(before,after)=>{\n    if(before.channelId&&!after.channelId)db.prepare('DELETE FROM eights_queue WHERE guild=? AND user=?').run(after.guild.id,after.id);\n  });\n  return {handle};
 }
