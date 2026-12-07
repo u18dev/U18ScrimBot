@@ -10,12 +10,12 @@
 - Connect GitHub repo `u18dev/U18ScrimBot`, branch `main` after the PR is merged.
 - Set **Start Command** to `npm start` (also supplied in `railway.json`).
 - This is a long-running Discord worker, **not an HTTP server**. Do not add an HTTP health check or public domain.
-- Use **one replica only** while using SQLite and registering guild commands on startup.
+- Use **one replica only** while using SQLite and registering global commands on startup.
 - Make a Railway Volume for the bot service with mount path **`/data`**. Configure `DATABASE_PATH=/data/u18scrim.sqlite`. Set up volume backups. **Without a volume the bot will lose teams and results on redeployment.**
 - In **Variables**, configure:
   - `DISCORD_TOKEN` = Bot token from Developer Portal (secret)
   - `DISCORD_CLIENT_ID` = Discord application ID
-  - `DISCORD_GUILD_ID` = Staging Discord server ID
+  - Optional `DISCORD_GUILD_ID` = legacy test server ID for command synchronization; global commands work without it
   - `DATABASE_PATH=/data/u18scrim.sqlite`
   - `WIN_POINTS=3` and `LOSS_POINTS=0` (provisional only)
   - Optional `RESULTS_CHANNEL_ID` = text channel ID for confirmed results

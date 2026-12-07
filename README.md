@@ -22,10 +22,10 @@ See [Railway staging setup](docs/RAILWAY-SETUP.md). You **must** attach a persis
 ## Quick start
 
 1. Install Node.js 20+ and run `npm install`.
-2. Copy `.env.example` to `.env`, setting a Discord bot token, application client ID and test guild ID. Never commit secrets.
+2. Copy `.env.example` to `.env`, setting a Discord bot token, application client ID and optionally a legacy test guild ID. Never commit secrets.
 3. Invite your bot to the test server with `bot` and `applications.commands` scopes; it needs permissions to view/send messages and embed links.
 4. Run `npm test`, then `npm start`.
-5. Slash commands register to the specified Discord guild on startup.
+5. Slash commands register globally on startup for installed Discord servers (not DMs). An optional legacy guild ID keeps existing test-server commands synchronized.
 
 ## Commands
 

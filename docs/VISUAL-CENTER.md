@@ -14,7 +14,7 @@
 - `MATCHES_CHANNEL_ID`: Discord text channel for accepted challenge announcements.
 - `RESULTS_CHANNEL_ID`: Existing completed-results announcements.
 
-Channels must be in the same guild as the bot's `DISCORD_GUILD_ID`. The bot needs View Channels, Send Messages and Embed Links in each channel. For first staging tests, use a dedicated private test channel.
+Configured notification channels are used only for interactions from their own server. The bot needs View Channels, Send Messages and Embed Links in each channel. For first staging tests, use a dedicated private test channel.
 
 **Do not create a second Railway service or point it to a different DB.** Keep the existing service, volume and `DATABASE_PATH`. SQLite migrations add new tables without deleting existing teams or scrims.
 

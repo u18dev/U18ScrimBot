@@ -6,8 +6,8 @@ import { setupVisualExperience } from './visual.js';
 import { setupEights } from './eights.js';
 
 const {DISCORD_TOKEN,DISCORD_CLIENT_ID,DISCORD_GUILD_ID} = process.env;
-if(!DISCORD_TOKEN || !DISCORD_CLIENT_ID || !DISCORD_GUILD_ID) {
-  console.error('Set DISCORD_TOKEN, DISCORD_CLIENT_ID and DISCORD_GUILD_ID in .env'); process.exit(1);
+if(!DISCORD_TOKEN || !DISCORD_CLIENT_ID) {
+  console.error('Set DISCORD_TOKEN and DISCORD_CLIENT_ID in .env'); process.exit(1);
 }
 const numberEnv=(name,def)=>{const n=process.env[name] ? Number(process.env[name]):def; if(!Number.isFinite(n)||n<0)throw new Error(`Invalid ${name}`);return n;};
 const store=openDatabase(process.env.DATABASE_PATH||'./u18scrim.sqlite',{winPoints:numberEnv('WIN_POINTS',3),lossPoints:numberEnv('LOSS_POINTS',0)});
@@ -78,7 +78,7 @@ client.on('interactionCreate',async interaction=>{
       if(match.status==='confirmed')await visual.afterMatch(interaction.guildId);
       if (match.status==='confirmed' && process.env.RESULTS_CHANNEL_ID) {
         const channel=await client.channels.fetch(process.env.RESULTS_CHANNEL_ID).catch(()=>null);
-        if(channel?.isTextBased()) await channel.send({embeds:[overview(match)]}).catch(console.error);
+        if(channel?.isTextBased() && channel.guildId===interaction.guildId) await channel.send({embeds:[overview(match)]}).catch(console.error);
       }
     } catch(err) {
       const content=`⚠️ ${String(err.message).slice(0,1700)}`;
@@ -138,7 +138,7 @@ client.on('interactionCreate',async interaction=>{
     if(match.status==='confirmed')await visual.afterMatch(guildId);
     if(['confirm','resolve'].includes(sub) && match.status==='confirmed' && process.env.RESULTS_CHANNEL_ID) {
       const channel=await client.channels.fetch(process.env.RESULTS_CHANNEL_ID).catch(()=>null);
-      if(channel?.isTextBased() && channel.id!==interaction.channelId) await channel.send({embeds:[overview(match)]}).catch(console.error);
+      if(channel?.isTextBased() && channel.guildId===guildId && channel.id!==interaction.channelId) await channel.send({embeds:[overview(match)]}).catch(console.error);
     }
   } catch(error) {
     console.error(error);
@@ -148,5 +148,18 @@ client.on('interactionCreate',async interaction=>{
   }
 });
 client.once('ready',()=>console.log(`U18 ScrimBot online as ${client.user.tag}`));
-await new REST({version:'10'}).setToken(DISCORD_TOKEN).put(Routes.applicationGuildCommands(DISCORD_CLIENT_ID,DISCORD_GUILD_ID),{body:commands.map(c=>c.toJSON())});
+const rest=new REST({version:'10'}).setToken(DISCORD_TOKEN);
+// Global commands are available in every server that has installed the bot, not in DMs.
+const commandBody=commands.map(c=>({...c.toJSON(),integration_types:[0],contexts:[0]}));
+await rest.put(Routes.applicationCommands(DISCORD_CLIENT_ID),{body:commandBody});
+console.log(`Registered ${commandBody.length} global guild-only slash commands`);
+// Keep legacy test-server registrations synchronized during global propagation.
+if(DISCORD_GUILD_ID) {
+  try {
+    await rest.put(Routes.applicationGuildCommands(DISCORD_CLIENT_ID,DISCORD_GUILD_ID),{body:commands.map(c=>c.toJSON())});
+    console.log('Synchronized legacy guild slash commands');
+  } catch(error) {
+    console.warn('Legacy guild command sync failed:',error.message);
+  }
+}
 await client.login(DISCORD_TOKEN);
